@@ -1,0 +1,65 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
+{
+    [SerializeField] Image skillIcon;
+    string lockedColorHex = "#878787";
+    Color lastColor;
+    public bool isUnlocked;
+    public bool isLocked;
+
+    void Awake()
+    {
+        UpdateIconColor(GetColorByHex(lockedColorHex));
+    }
+    void Unlock()
+    {
+        // This method will interact with Player_SkillManager and the UI when unlocking new skills
+        isUnlocked = true;
+        UpdateIconColor(Color.white);
+
+        //Find Player ManagerSkills
+        // Unlock skill on skill manager
+    }
+
+    bool CanBeUnlocked()
+    {
+        if(isLocked || isUnlocked) return false;
+
+        return true;
+    }
+
+    void UpdateIconColor(Color color)
+    {
+        if(!skillIcon) return;
+
+        lastColor = skillIcon.color;
+        skillIcon.color = color;
+    }
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if(CanBeUnlocked()) 
+            Unlock();
+        else
+            Debug.Log("Cannot be unlocked!");
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if(!isUnlocked)
+            UpdateIconColor(Color.white * .9f);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if(!isUnlocked) 
+            UpdateIconColor(lastColor);
+    }
+    Color GetColorByHex(string hexNumber)
+    {
+        ColorUtility.TryParseHtmlString(hexNumber, out Color color);
+        return color;
+    }
+}
