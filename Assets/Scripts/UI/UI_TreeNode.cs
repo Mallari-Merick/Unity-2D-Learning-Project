@@ -4,6 +4,9 @@ using UnityEngine.UI;
 
 public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
+    UI ui;
+    RectTransform rect;
+
     [SerializeField] Skill_DataSO skillData;
     [SerializeField] string skillName;
     [SerializeField] Image skillIcon;
@@ -12,17 +15,11 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     public bool isUnlocked;
     public bool isLocked;
 
-    void OnValidate() 
-    {
-        if(!skillData) return;
-
-        skillName = skillData.displayName;
-        skillIcon.sprite = skillData.icon;
-        gameObject.name = "UI_TreeNode - " + skillData.displayName;
-    }
-
     void Awake()
     {
+        ui = GetComponentInParent<UI>();
+        rect = GetComponent<RectTransform>();
+
         UpdateIconColor(GetColorByHex(lockedColorHex));
     }
     void Unlock()
@@ -49,6 +46,19 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
         lastColor = skillIcon.color;
         skillIcon.color = color;
     }
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        ui.skillToolTip.ShowToolTip(true, rect, skillData);
+
+        if(!isUnlocked)
+            UpdateIconColor(Color.white * .9f);
+    }
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        ui.skillToolTip.ShowToolTip(false, null); //Doesn't matter what value we give on the rect transform as it invalidates it if it's false anyway.
+        if(!isUnlocked) 
+            UpdateIconColor(lastColor);
+    }
     public void OnPointerDown(PointerEventData eventData)
     {
         if(CanBeUnlocked()) 
@@ -57,20 +67,18 @@ public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
             Debug.Log("Cannot be unlocked!");
     }
 
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if(!isUnlocked)
-            UpdateIconColor(Color.white * .9f);
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if(!isUnlocked) 
-            UpdateIconColor(lastColor);
-    }
     Color GetColorByHex(string hexNumber)
     {
         ColorUtility.TryParseHtmlString(hexNumber, out Color color);
         return color;
+    }
+
+    void OnValidate() 
+    {
+        if(!skillData) return;
+
+        skillName = skillData.displayName;
+        skillIcon.sprite = skillData.icon;
+        gameObject.name = "UI_TreeNode - " + skillData.displayName;
     }
 }
