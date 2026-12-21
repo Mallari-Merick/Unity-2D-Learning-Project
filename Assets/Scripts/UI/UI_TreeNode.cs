@@ -4,11 +4,22 @@ using UnityEngine.UI;
 
 public class UI_TreeNode : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
 {
+    [SerializeField] Skill_DataSO skillData;
+    [SerializeField] string skillName;
     [SerializeField] Image skillIcon;
     string lockedColorHex = "#878787";
     Color lastColor;
     public bool isUnlocked;
     public bool isLocked;
+
+    void OnValidate() 
+    {
+        if(!skillData) return;
+
+        skillName = skillData.displayName;
+        skillIcon.sprite = skillData.icon;
+        gameObject.name = "UI_TreeNode - " + skillData.displayName;
+    }
 
     void Awake()
     {
