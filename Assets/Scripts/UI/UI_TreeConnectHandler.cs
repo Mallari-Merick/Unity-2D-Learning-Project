@@ -10,15 +10,13 @@ public class UI_TreeConnectDetails
 }
 public class UI_TreeConnectHandler : MonoBehaviour
 {
-    RectTransform rect;
+    RectTransform rect => GetComponent<RectTransform>();
     [SerializeField] UI_TreeConnectDetails[] connectionDetails;
     [SerializeField] UI_TreeConnection[] connections;
 
     void OnValidate()
     {
-        if(!rect)
-            rect = GetComponent<RectTransform>();
-
+        if(connectionDetails.Length <= 0) return;
         if(connectionDetails.Length != connections.Length)
         {
             Debug.Log("Amount of details should be same as the amount of connections." + gameObject.name);
@@ -37,7 +35,7 @@ public class UI_TreeConnectHandler : MonoBehaviour
             Vector2 targetPosition = connection.GetConnectionPoint(rect);
 
             connection.DirectConnection(detail.direction, detail.length);
-            detail.childNode.SetPosition(targetPosition);
+            detail.childNode?.SetPosition(targetPosition);
         }
     }
 
